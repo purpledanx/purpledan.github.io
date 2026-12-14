@@ -18,25 +18,29 @@
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Dynamic Reverb Test demo" />
+    <meta property="og:image:alt" content="A Roblox avatar facing a test room in Dynamic Reverb Test." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Dynamic Reverb Test | purpledan" />
     <meta name="twitter:description" content="Environmental audio that responds to room size and materials." />
     <meta name="twitter:image" content="https://purpledanx.github.io/assets/images/dynamic-reverb-preview.png" />
     <link rel="icon" href="../assets/roblox.svg" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="preload" href="../assets/fonts/plus-jakarta-sans-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../assets/fonts/plus-jakarta-sans-latin-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../style.css" />
     <link rel="stylesheet" href="../assets/js/site-motion.css" />
     <script src="../assets/js/site-motion.js" defer></script>
-    <script src="../script.js"></script>
+    <script src="../script.js" defer></script>
   </head>
 
-  <body>
+  <body id="top" class="case-page">
+    <div class="atmosphere" aria-hidden="true"><canvas></canvas></div>
     <a class="skip-link" href="#main">Skip to content</a>
     <nav class="navbar wrap" aria-label="Main navigation">
       <a class="nav-brand" href="../index.html">purpledan</a>
       <div class="nav-actions">
-        <a href="../work.html">Work</a>
         <a class="nav-about" href="../index.html#about">About</a>
+        <a href="../work.html">Work</a>
         <a href="../index.html#socials">Contact</a>
       </div>
     </nav>
@@ -45,26 +49,21 @@
         >&#8592; All projects</a
       >
       <header class="project-header">
-        <h1>Dynamic Reverb Test</h1>
+        <h1 data-rise>Dynamic Reverb Test</h1>
         <p class="project-summary">
-          A Roblox audio experiment that adjusts reverb based on room size and
-          surrounding materials.
+          I built a Roblox audio system that changes the reverb as you move
+          between rooms with different sizes and materials.
         </p>
       </header>
-      <section class="gallery" data-gallery aria-label="Project examples">
+      <section class="gallery" data-gallery data-rise aria-label="Project examples">
         <h2 class="gallery-heading">Hear the reverb</h2>
-        <div
-          class="gallery-track"
-          tabindex="0"
-          role="region"
-          aria-label="Scrollable images and videos. Use left and right arrow keys."
-        >
+        <div class="gallery-track">
           <figure class="gallery-slide">
             <video
               controls
               playsinline
               preload="metadata"
-              poster="../assets/images/dynamic-reverb-preview.png"
+              poster="../assets/images/reverb.jpg"
               aria-label="Dynamic reverb in action. Turn on sound to hear the transitions."
             >
               <source
@@ -77,32 +76,19 @@
               >.
             </video>
             <figcaption>
-              Dynamic reverb in action. Turn on sound to hear the transitions.
+              Turn on sound. Compare the echo outside with what you hear under the low ceiling.
             </figcaption>
           </figure>
         </div>
-        <div class="gallery-toolbar">
-          <span class="gallery-hint">Press play to explore</span>
-          <div class="gallery-controls">
-            <span class="gallery-count" aria-live="polite" aria-atomic="true"
-              >Example 1 of 1</span
-            >
-            <button
-              type="button"
-              data-previous
-              aria-label="Previous example"
-              disabled
-            >
-              <img src="../assets/arrow-back.svg" alt="" />
-            </button>
-            <button type="button" data-next aria-label="Next example" disabled>
-              <img src="../assets/arrow-forwards.svg" alt="" />
-            </button>
-          </div>
+        <div class="chapters" role="group" aria-label="Play the audio demo from a scene" hidden>
+          <button type="button" data-time="0"><span>00:00</span>Open air</button>
+          <button type="button" data-time="7"><span>00:07</span>Under cover</button>
+          <button type="button" data-time="17"><span>00:17</span>Inside the room</button>
+          <button type="button" data-time="37"><span>00:37</span>First person</button>
         </div>
       </section>
-      <section class="project-details" aria-labelledby="overview-heading">
-        <aside>
+      <section class="project-details" aria-labelledby="overview-heading" data-scene="1">
+        <aside data-rise>
           <h2>Project details</h2>
           <dl class="project-meta">
             <div>
@@ -123,38 +109,34 @@
           >
         </aside>
         <div>
-          <h2 id="overview-heading">Overview</h2>
+          <h2 id="overview-heading" data-rise>Measuring the room</h2>
           <p>
-            A personal project that dynamically adjusts the reverb you hear
-            based on the material and size of your environment. Uses raycasting
-            to detect nearby surfaces and their materials and the size of the
-            room.
+            The colored lines in the demo are raycasts. As the player moves,
+            I send rays out in different directions and measure how far they
+            travel before they hit a wall, the ceiling or the floor. Those
+            distances give me an estimate of the room’s size.
           </p>
-          <h2>My contribution</h2>
-          <ul>
-            <li>
-              Built a raycasting system to detect room size and surrounding
-              materials
-            </li>
-            <li>
-              Mapped material types to reverb presets for realistic audio
-              feedback
-            </li>
-            <li>Created smooth real-time transitions between reverb states</li>
-            <li>
-              Used Parallel Luau for the raycasting work
-            </li>
-          </ul>
+          <h2 data-rise>Crossing the threshold</h2>
+          <p>
+            I run the raycasts in Parallel Luau and use the materials they hit
+            along with the room size to pick a reverb preset. At a doorway,
+            some rays reach outside while others still hit the room. I blend
+            between presets so the echo changes gradually as you walk through.
+          </p>
         </div>
       </section>
-      <div class="project-next">
-        <a href="../index.html#projects">All work</a>
-        <a href="exodo-wiki.html">Next: Exodo Wiki &#8594;</a>
-      </div>
+      <nav class="project-next" data-rise aria-label="Project navigation">
+        <a href="../work.html">All work</a>
+        <a href="exodo-wiki.html" rel="next">
+          <img src="../assets/images/exodo-preview.png" width="1200" height="630" alt="" loading="lazy" />
+          <span><small>Next project</small>Exodo Wiki</span><span aria-hidden="true">→</span>
+        </a>
+      </nav>
     </main>
     <footer class="footer wrap">
-      <p class="footer-name">purpledan</p>
+      <a class="nav-brand" href="../index.html">purpledan</a>
       <p>&#169; 2026 purpledan</p>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </footer>
   </body>
 </html>

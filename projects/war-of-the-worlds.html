@@ -3,39 +3,43 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>War of the Worlds | purpledan</title>
+    <title>Admin Command Line | purpledan</title>
     <meta
       name="description"
-      content="Admin commands, live polls, and cross-server announcements built for the Roblox game War of the Worlds."
+      content="My contribution to War of the Worlds was an admin command line for polls and cross-server announcements."
     />
     <link rel="canonical" href="https://purpledanx.github.io/projects/war-of-the-worlds.html" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="purpledan" />
-    <meta property="og:title" content="War of the Worlds | purpledan" />
-    <meta property="og:description" content="Admin commands, live polls, and cross-server announcements for a Roblox game." />
+    <meta property="og:title" content="Admin Command Line | purpledan" />
+    <meta property="og:description" content="My contribution to War of the Worlds was an admin command line for polls and cross-server announcements." />
     <meta property="og:url" content="https://purpledanx.github.io/projects/war-of-the-worlds.html" />
     <meta property="og:image" content="https://purpledanx.github.io/assets/images/war-of-the-worlds-preview.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="War of the Worlds admin system demo" />
+    <meta property="og:image:alt" content="Roblox Studio running the command line test." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="War of the Worlds | purpledan" />
-    <meta name="twitter:description" content="Admin tools, polls, and cross-server announcements." />
+    <meta name="twitter:title" content="Admin Command Line | purpledan" />
+    <meta name="twitter:description" content="My contribution to War of the Worlds was an admin command line for polls and cross-server announcements." />
     <meta name="twitter:image" content="https://purpledanx.github.io/assets/images/war-of-the-worlds-preview.png" />
     <link rel="icon" href="../assets/roblox.svg" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="preload" href="../assets/fonts/plus-jakarta-sans-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../assets/fonts/plus-jakarta-sans-latin-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../style.css" />
     <link rel="stylesheet" href="../assets/js/site-motion.css" />
     <script src="../assets/js/site-motion.js" defer></script>
-    <script src="../script.js"></script>
+    <script src="../script.js" defer></script>
   </head>
-  <body>
+  <body id="top" class="case-page">
+    <div class="atmosphere" aria-hidden="true"><canvas></canvas></div>
     <a class="skip-link" href="#main">Skip to content</a>
     <nav class="navbar wrap" aria-label="Main navigation">
       <a class="nav-brand" href="../index.html">purpledan</a>
       <div class="nav-actions">
-        <a href="../work.html">Work</a>
         <a class="nav-about" href="../index.html#about">About</a>
+        <a href="../work.html">Work</a>
         <a href="../index.html#socials">Contact</a>
       </div>
     </nav>
@@ -44,27 +48,22 @@
         >&#8592; All projects</a
       >
       <header class="project-header">
-        <h1>War of the Worlds</h1>
+        <h1 data-rise>Admin Command Line</h1>
         <p class="project-summary">
-          An admin command system with polls and announcements for individual
-          servers or all active servers.
+          I contributed the admin command line to War of the Worlds. It lets admins poll players
+          and send announcements to one Roblox server or every active server.
         </p>
       </header>
-      <section class="gallery" data-gallery aria-label="Project examples">
-        <h2 class="gallery-heading">Admin console demo</h2>
-        <div
-          class="gallery-track"
-          tabindex="0"
-          role="region"
-          aria-label="Scrollable images and videos. Use left and right arrow keys."
-        >
+      <section class="gallery" data-gallery data-rise aria-label="Project examples">
+        <h2 class="gallery-heading">Command line demo</h2>
+        <div class="gallery-track">
           <figure class="gallery-slide">
             <video
               controls
               playsinline
               preload="metadata"
-              poster="../assets/images/war-of-the-worlds-preview.png"
-              aria-label="Admin command system."
+              poster="../assets/images/console.jpg"
+              aria-label="Sending server and global announcements in Roblox Studio"
             >
               <source
                 src="../assets/videos/Command-line-preview2.mp4"
@@ -75,31 +74,17 @@
                 >Download the video</a
               >.
             </video>
-            <figcaption>Admin command system.</figcaption>
+            <figcaption>Watch the label above my avatar change from “server” to “global” when I run the command a second time.</figcaption>
           </figure>
         </div>
-        <div class="gallery-toolbar">
-          <span class="gallery-hint">Scroll or swipe to explore</span>
-          <div class="gallery-controls">
-            <span class="gallery-count" aria-live="polite" aria-atomic="true"
-              >Example 1 of 1</span
-            >
-            <button
-              type="button"
-              data-previous
-              aria-label="Previous example"
-              disabled
-            >
-              <img src="../assets/arrow-back.svg" alt="" />
-            </button>
-            <button type="button" data-next aria-label="Next example">
-              <img src="../assets/arrow-forwards.svg" alt="" />
-            </button>
-          </div>
+        <div class="chapters" role="group" aria-label="Play the console demo from a scene" hidden>
+          <button type="button" data-time="4"><span>00:04</span>Enter a command</button>
+          <button type="button" data-time="14"><span>00:14</span>One server</button>
+          <button type="button" data-time="21"><span>00:21</span>All servers</button>
         </div>
       </section>
-      <section class="project-details" aria-labelledby="overview-heading">
-        <aside>
+      <section class="project-details" aria-labelledby="overview-heading" data-scene="1">
+        <aside data-rise>
           <h2>Project details</h2>
           <dl class="project-meta">
             <div>
@@ -120,44 +105,44 @@
           >
         </aside>
         <div>
-          <h2 id="overview-heading">Overview</h2>
+          <h2 id="overview-heading" data-rise>One command, two audiences</h2>
           <p>
-            I helped contribute an admin command line system with global and
-            server polls and announcements for the Roblox game War of the
-            Worlds. The system allows staff to manage the game efficiently with
-            real-time server-wide communication tools. The base of the system is
-            made with
+            An admin might want a vote from the players on one server, or need
+            everyone in the game to see the same message. I built both options
+            into the same command line using
             <a
               href="https://devforum.roblox.com/t/cmdr-a-fully-extensible-and-type-safe-command-console-for-roblox-developers/182815"
               target="_blank"
               rel="noopener noreferrer"
               >Cmdr</a
             >
-            by evara. Everything other than the command line is built from
-            scratch by me.
+            by evara.
           </p>
-          <h2>My contribution</h2>
-          <ul>
-            <li>Created a global and per-server poll systems from scratch</li>
-            <li>
-              Created an announcement system that broadcasts across active
-              servers
-            </li>
-            <li>
-              Designed the system to be modular and easy for other developers to
-              extend
-            </li>
-          </ul>
+          <h2 data-rise>From the console to the player</h2>
+          <p>
+            The last argument is a switch. Set it to false to keep the message
+            on the current server. Set it to true and MessagingService carries
+            the announcement to the other servers. RemoteEvents deliver it to
+            the players’ screens.
+          </p>
+          <p>
+            I built the polling and announcement features from scratch and
+            split the code into Luau modules so other developers can extend it.
+          </p>
         </div>
       </section>
-      <div class="project-next">
-        <a href="../index.html#projects">All work</a>
-        <a href="dynamic-reverb-test.html">Next: Dynamic Reverb Test &#8594;</a>
-      </div>
+      <nav class="project-next" data-rise aria-label="Project navigation">
+        <a href="../work.html">All work</a>
+        <a href="dynamic-reverb-test.html" rel="next">
+          <img src="../assets/images/dynamic-reverb-preview.png" width="1200" height="630" alt="" loading="lazy" />
+          <span><small>Next project</small>Dynamic Reverb Test</span><span aria-hidden="true">→</span>
+        </a>
+      </nav>
     </main>
     <footer class="footer wrap">
-      <p class="footer-name">purpledan</p>
+      <a class="nav-brand" href="../index.html">purpledan</a>
       <p>&#169; 2026 purpledan</p>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </footer>
   </body>
 </html>

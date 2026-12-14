@@ -1,185 +1,197 @@
-const host = document.querySelector('[data-atmosphere]');
-const intro = document.querySelector('[data-intro]');
-if (intro) mountIntro(intro);
-if (host) mountAtmosphere(host);
+const vertex = `
+  attribute vec2 position;
+  varying vec2 uv;
+  void main() {
+    uv = position * .5 + .5;
+    gl_Position = vec4(position, 0., 1.);
+  }
+`;
 
-function mountIntro(intro) {
-  const root = document.documentElement;
-  if (!root.classList.contains('intro-pending')) { intro.remove(); return; }
-  const controller = new AbortController();
-  const options = { signal: controller.signal };
-  let timer;
-  const finish = () => {
-    clearTimeout(timer);
-    root.classList.remove('intro-pending');
-    intro.remove();
-    controller.abort();
-  };
-  intro.addEventListener('animationend', event => { if (event.target === intro) finish(); }, options);
-  for (const type of ['keydown', 'wheel', 'scroll']) window.addEventListener(type, finish, { ...options, passive: true });
-  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', finish, options);
-  window.addEventListener('pageshow', event => { if (event.persisted) finish(); }, options);
-  timer = setTimeout(finish, 2600);
-}
+const fragment = `
+  precision highp float;
+  varying vec2 uv;
+  uniform vec2 resolution;
+  uniform vec2 pointer;
+  uniform vec2 titleBand;
+  uniform vec2 titleSpan;
+  uniform float time;
+  uniform float scene;
 
-function mountAtmosphere(host) {
-  const surface = host.querySelector('.hero-atmosphere');
+  const vec3 black = vec3(.009, .014, .013);
+  const vec3 bronze = vec3(.81, .465, .202);
+  const vec3 sage = vec3(.315, .575, .497);
+  const vec3 gold = vec3(1., .812, .527);
+  const vec3 pearl = vec3(.84, .97, .867);
+
+  float glow(float x) { return 1. / (1. + x*x); }
+  float grain(vec2 p) {
+    return fract(52.982 * fract(dot(p, vec2(.06711056, .00583715)))) - .5;
+  }
+  vec3 metal(vec2 p, float t, float warmth) {
+    p += vec2(-.22 * t, .15 * t);
+    p += vec2(.36 * sin(p.y * 2.3 + t * .85) - .22 * cos(p.x * 1.9 + t * .55),
+              .32 * cos(p.x * 2.2 - t * .72) + .24 * sin(p.y * 1.9 - t * .48));
+    float phase = p.y * 3.1 - p.x * 1.65 + 1.12 * cos(p.x * 2.5 - p.y * 1.4 + t * .58) + .45 * t;
+    float wave = sin(phase);
+    float tint = smoothstep(-.48, .55, cos(phase * .62 + p.x * 1.8 - t * .38) + warmth);
+    vec3 base = mix(sage, bronze, tint);
+    vec3 edge = mix(pearl, gold, tint);
+    float light = .34 + .66 * smoothstep(-.75, .98, sin(p.x * 2.4 + p.y * 1.8 - t * .52));
+    float ridge = wave - .36;
+    vec3 body = base * (.46 * smoothstep(-.68, .48, wave) + .54 * glow(ridge * 3.1));
+    body += edge * (.26 * glow((ridge + .12) * 8.5) + .3 * glow((ridge + .14) * 26.));
+    body += base * glow((wave + .82) * 5.5) * .22;
+    return black + body * light;
+  }
+
+  void main() {
+    float aspect = resolution.x / resolution.y;
+    float t = .62 * time;
+    float about = smoothstep(0., 1., scene) - smoothstep(1., 2., scene);
+    float work = smoothstep(1., 2., scene) - smoothstep(2., 3., scene);
+    float closing = smoothstep(2., 3., scene);
+    float warmth = .12 + work * .35 - about * .64 + closing * .39;
+    vec2 mouse = pointer * vec2(aspect, 1.);
+    vec2 p = (uv - .5) * vec2(aspect, 1.);
+    vec2 delta = p - mouse;
+    p += .045 * delta * glow(dot(delta,delta)*9.) - mouse * .046;
+    p.y += .085 * sin(p.x * 3.2 + t * .8) + scene * .045;
+    vec3 color = metal(p * 1.48 + vec2(.22, -.45 + .16 * scene), t, warmth);
+
+    float radius = mix(.664, .92, smoothstep(.46, 1.4, aspect));
+    float left = mix(.06, .33, smoothstep(.46, 1.38, aspect));
+    vec2 center = vec2(radius + (left - .5) * aspect, .515);
+    center += mouse * .11 + vec2(.048 * sin(t * .75), .042 * cos(t * .88));
+    center += vec2(-.31 * work - .63 * about + .09 * closing, -.68 * work - .975 * about - .21 * closing);
+    vec2 q = (p - center) / radius;
+    q.x += .045 * sin(2.6 * q.y + t * .82 + .55 * scene);
+    q.y += .038 * sin(3.2 * q.x - t * .72);
+    float r = length(q);
+    float edge = r - 1.;
+    float shine = .5 + .5 * sin(q.x * 5.5 - q.y * 3.6 + t * .95);
+    float arc = smoothstep(-.45, .85, -q.x * .65 - q.y * .55);
+    vec3 rim = mix(vec3(.54,.78,.65), gold, smoothstep(-.72,.5, q.y - q.x + warmth + .4*sin(t * .7)));
+    color *= .24 + .76 * smoothstep(.0,.12,edge);
+    color += rim * glow((edge - .022) * 44.) * (.14 + .2 * shine);
+    if (r < 1.) {
+      float z = sqrt(max(0.,1. - r*r));
+      float fresnel = pow(1. - z, 2.1);
+      float bend = .26 + .52 * z + .07 * sin(2.4 * scene);
+      vec2 refraction = p * .95 + q * bend + vec2(.52, -.42 + .22 * scene);
+      vec2 rotation = vec2(q.x - q.y, q.x + q.y);
+      vec3 through = metal(refraction * 1.48, t + 1.35, warmth);
+      vec3 reflection = metal(rotation * (.68 + .85 * fresnel) + vec2(1.4, .25), t * .9, -warmth * .6);
+      vec3 glass = mix(through, reflection, .16 + .64 * fresnel);
+      float meniscus = r - .79 + .06 * sin(2.6 * q.x - 3.2 * q.y + t * .85);
+      glass += rim * glow(11. * meniscus) * (.14 + .26 * shine);
+      glass *= 1. - .68 * smoothstep(.9,.995,r);
+      glass += reflection * glow((edge + .075)*30.) * 1.05;
+      glass += rim * glow((edge + .022)*68.) * (.3 + .38 * arc + .22 * shine);
+      glass += vec3(.65,.41,.22) * glow((edge + .03)*56.) * .48;
+      color = glass;
+    }
+    color += rim * (.32 + .48 * arc + .32 * shine) * glow((edge + .004) * 115.);
+    color += vec3(.96,.92,.76) * glow(edge * 210.) * (.3 + .22 * arc);
+    float margin = smoothstep(.12, .42, abs(uv.y - .51));
+    float gutter = mix(.12, .31, smoothstep(.5, 1.38, aspect));
+    float corners = smoothstep(gutter - .12, gutter, abs(uv.x - .5)) * margin;
+    corners *= max(smoothstep(.5, .78, uv.y), 1. - smoothstep(.13, .4, uv.x));
+    float shade = 1. - .34 * corners - .14 * (1. - margin);
+    float hero = 1. - smoothstep(0., .86, scene);
+    color *= shade * (.22 + .18 * about + .38 * closing + .84 * hero);
+    float ceiling = mix(.28, .48, hero) + .46 * (margin - corners) * hero;
+    float y = 1. - uv.y;
+    float outsideY = max(titleBand.x - y, y - titleBand.y);
+    float outsideX = max(titleSpan.x - uv.x, uv.x - titleSpan.y);
+    float outside = max(outsideY, outsideX);
+    float behindType = .39 - .29 * smoothstep(0., .53, scene);
+    ceiling = mix(min(ceiling, behindType), ceiling, smoothstep(0., .12, outside));
+    float topBar = smoothstep(.68, .84, uv.y);
+    float badgeCorner = (1. - smoothstep(.18, .38, uv.x)) * (1. - smoothstep(.12, .28, uv.y));
+    ceiling = mix(ceiling, min(ceiling, behindType), max(topBar, badgeCorner));
+    float brightness = sqrt(dot(color * color, vec3(.213,.715,.072)));
+    color *= min(1., ceiling / max(.001, brightness));
+    color += grain(gl_FragCoord.xy) * .018;
+    gl_FragColor = vec4(max(color,0.),1.);
+  }
+`;
+
+export function createAtmosphere(surface, initialScene) {
+  if (!surface) return;
   const canvas = surface.querySelector('canvas');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let gl;
-  try { gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }); } catch { return; }
+  try {
+    gl = canvas.getContext('webgl', {alpha:false, antialias:false, depth:false, powerPreference:'low-power'});
+  } catch { return; }
   if (!gl) return;
-  const vertex = `attribute vec2 position; varying vec2 uv; void main() { uv = position * .5 + .5; gl_Position = vec4(position, 0., 1.); }`;
-  const fragment = `
-    precision highp float;
-    varying vec2 uv;
-    uniform vec2 resolution;
-    uniform vec2 pointer;
-    uniform float time;
-    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-    float noise(vec2 p) {
-      vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-      return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1.)), f.x), f.y);
+  let uniforms, lastTime = 0, lastScene = initialScene;
+  function shader(type, code) {
+    const item = gl.createShader(type);
+    gl.shaderSource(item, code);
+    gl.compileShader(item);
+    if (!gl.getShaderParameter(item, gl.COMPILE_STATUS)) {
+      const reason = gl.getShaderInfoLog(item);
+      gl.deleteShader(item);
+      throw new Error(reason);
     }
-    vec3 environment(vec2 p, float t) {
-      vec2 warp = vec2(
-        sin(p.y * 1.8 + t * .7) + .55 * sin(p.x * 1.7 - p.y * .6 - t * .45),
-        cos(p.x * 1.45 - t * .65) + .45 * sin(p.y * 2.1 + t * .5)
-      );
-      vec2 flow = p + .62 * warp + vec2(t * .23, -t * .18);
-      float phase = flow.x * 1.9 + 1.8 * sin(flow.y * 1.6)
-        + .42 * sin(flow.x * 2.7 - flow.y * 1.1 + t * .3)
-        + .65 * noise(flow * 1.2 + t * .1);
-      float band = sin(phase);
-      vec3 dark = vec3(.006, .012, .008);
-      vec3 green = vec3(.25, .36, .27), amber = vec3(.64, .47, .25);
-      float warmth = smoothstep(-.45, .7, cos(phase + .85 + t * .45));
-      vec3 light = mix(green, amber, warmth);
-      vec3 color = mix(dark, light, smoothstep(-.72, .56, band));
-      color += vec3(.09, .085, .045) * exp(-pow((band - .35) * 3., 2.));
-      return color;
-    }
-    void main() {
-      float aspect = resolution.x / resolution.y;
-      vec2 cursor = pointer * vec2(aspect, 1.);
-      vec2 p = (uv - .5) * vec2(aspect, 1.) - cursor * .025;
-      float t = time * .95;
-      vec3 color = environment(p * 3.25 + vec2(-.3, .1), t);
-      float radius = mix(.68, .9, smoothstep(.5, 1.35, aspect));
-      float leftEdge = mix(.08, .26, smoothstep(.6, 1.3, aspect));
-      vec2 center = vec2(radius + (leftEdge - .5) * aspect, .52);
-      center += vec2(.065 * sin(t * .8), .045 * sin(t * .7)) + cursor * .04;
-      vec2 q = (p - center) / radius;
-      q.x += .025 * sin(q.y * 3. + t * .7);
-      q.y += .018 * sin(q.x * 3.5 - t * .6);
-      float r = length(q);
-      if (r < 1.006) {
-        float z = sqrt(max(0., 1. - dot(q, q)));
-        vec3 normal = normalize(vec3(q, z));
-        vec2 refracted = p * 1.35 + normal.xy * (.3 + z * .7) + vec2(.9, -.5);
-        vec2 reflected = vec2(atan(normal.x, z) * 1.4, asin(clamp(normal.y, -.999, .999)) * 1.2);
-        vec3 through = environment(refracted * 2., t + .4);
-        vec3 reflection = environment(reflected * 1.3 + vec2(1.8, .4), t);
-        float fresnel = pow(1. - z, 2.);
-        vec3 glass = mix(through * .86, reflection, .26 + fresnel * .48);
-        float caustic = exp(-pow((r - .89 - .025 * sin(atan(q.y, q.x) * 3. + t * .4)) * 32., 2.));
-        glass += reflection * caustic * .32;
-        glass *= 1. - .93 * smoothstep(.91, .986, r);
-        float lip = exp(-pow((r - .994) * 125., 2.));
-        float innerLip = exp(-pow((r - .967) * 155., 2.));
-        glass += vec3(.49, .39, .21) * lip * .8;
-        glass += reflection * innerLip * .45;
-        color = mix(color, glass, 1. - smoothstep(.998, 1.005, r));
-      }
-      color *= 1. - .23 * smoothstep(.32, .9, length((uv - .5) * vec2(1., .7)));
-      color += (hash(gl_FragCoord.xy) - .5) * .012;
-      color = max(color, 0.);
-      color *= min(1., .49 / max(.001, max(color.r, max(color.g, color.b))));
-      gl_FragColor = vec4(color, 1.);
-    }`;
-  let program, buffer, uniforms;
-  let frame = 0, previous = 0, elapsed = 0;
-  let visible = true, lost = false;
-  let pointerX = 0, pointerY = 0, targetX = 0, targetY = 0;
-  function shader(type, source) {
-    const result = gl.createShader(type);
-    gl.shaderSource(result, source);
-    gl.compileShader(result);
-    if (!gl.getShaderParameter(result, gl.COMPILE_STATUS)) { gl.deleteShader(result); throw new Error('Atmosphere shader unavailable'); }
-    return result;
-  }
-  function initialize() {
-    const vs = shader(gl.VERTEX_SHADER, vertex), fs = shader(gl.FRAGMENT_SHADER, fragment);
-    program = gl.createProgram();
-    gl.attachShader(program, vs); gl.attachShader(program, fs); gl.linkProgram(program);
-    gl.deleteShader(vs); gl.deleteShader(fs);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('Atmosphere program unavailable');
-    gl.useProgram(program);
-    buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const position = gl.getAttribLocation(program, 'position');
-    gl.enableVertexAttribArray(position); gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-    uniforms = { resolution: gl.getUniformLocation(program, 'resolution'), pointer: gl.getUniformLocation(program, 'pointer'), time: gl.getUniformLocation(program, 'time') };
-    resize();
-    surface.classList.add('is-ready');
-  }
-  function draw() {
-    if (lost || !uniforms) return;
-    gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
-    gl.uniform2f(uniforms.pointer, pointerX, pointerY);
-    gl.uniform1f(uniforms.time, elapsed);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    return item;
   }
   function resize() {
-    if (lost) return;
-    const width = host.clientWidth, height = host.clientHeight;
-    const scale = Math.min(devicePixelRatio, 1.25, Math.sqrt(700000 / (width * height)));
-    canvas.width = Math.max(1, Math.round(width * scale));
-    canvas.height = Math.max(1, Math.round(height * scale));
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    draw();
+    const {clientWidth: w, clientHeight: h} = surface;
+    if (!w || !h) return;
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    const scale = Math.min(dpr, Math.sqrt(1650000 / (w*h)));
+    const width = Math.round(w * scale), height = Math.round(h * scale);
+    if (canvas.width === width && canvas.height === height) return;
+    canvas.width = width;
+    canvas.height = height;
+    gl.viewport(0,0,width,height);
   }
-  function running() { return !reduced.matches && visible && !document.hidden && !lost; }
-  function tick(now) {
-    frame = 0;
-    if (!running()) { previous = 0; return; }
-    const delta = previous ? (now - previous) / 1000 : 0;
-    previous = now; elapsed += Math.min(delta, .05);
-    const follow = 1 - Math.exp(-delta * 10);
-    pointerX += (targetX - pointerX) * follow; pointerY += (targetY - pointerY) * follow;
-    draw();
-    frame = requestAnimationFrame(tick);
+  function draw(time, scene, x, y, titleTop = -1, titleBottom = -1, titleLeft = -1, titleRight = -1) {
+    if (!uniforms) return;
+    lastTime = time;
+    lastScene = scene;
+    gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
+    gl.uniform2f(uniforms.pointer, x, y);
+    gl.uniform2f(uniforms.titleBand, titleTop, titleBottom);
+    gl.uniform2f(uniforms.titleSpan, titleLeft, titleRight);
+    gl.uniform1f(uniforms.time, time);
+    gl.uniform1f(uniforms.scene, scene);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  function sync() {
-    if (frame) cancelAnimationFrame(frame);
-    frame = 0; previous = 0;
-    if (running()) frame = requestAnimationFrame(tick);
+  function init() {
+    try {
+      const program = gl.createProgram();
+      for (const [type, code] of [[gl.VERTEX_SHADER,vertex], [gl.FRAGMENT_SHADER,fragment]]) {
+        const item = shader(type, code);
+        gl.attachShader(program, item);
+        gl.deleteShader(item);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+      const position = gl.getAttribLocation(program, 'position');
+      gl.enableVertexAttribArray(position);
+      gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+      uniforms = {};
+      for (const name of ['resolution','pointer','titleBand','titleSpan','time','scene']) uniforms[name] = gl.getUniformLocation(program,name);
+      resize();
+      draw(lastTime,lastScene,0,0);
+      surface.classList.add('ready');
+    } catch (error) {
+      uniforms = null;
+      surface.classList.remove('ready');
+      console.warn('Using the static atmosphere.', error.message);
+    }
   }
-  function resetPointer() { targetX = targetY = 0; }
-  try { initialize(); } catch { surface.classList.remove('is-ready'); return; }
-  window.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse' || !running()) return;
-    const bounds = host.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) { resetPointer(); return; }
-    targetX = Math.max(-.5, Math.min(.5, (event.clientX - bounds.left) / bounds.width - .5));
-    targetY = Math.max(-.5, Math.min(.5, .5 - (event.clientY - bounds.top) / bounds.height));
-  });
-  window.addEventListener('pointerout', event => { if (!event.relatedTarget) resetPointer(); });
-  window.addEventListener('pointercancel', resetPointer);
-  window.addEventListener('blur', resetPointer);
-  reduced.addEventListener('change', () => {
-    targetX = targetY = pointerX = pointerY = 0;
-    draw(); sync();
-  });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) resetPointer(); sync(); });
-  new ResizeObserver(resize).observe(host);
-  new IntersectionObserver(entries => { visible = entries[0].isIntersecting; if (!visible) resetPointer(); sync(); }).observe(host);
   canvas.addEventListener('webglcontextlost', event => {
-    event.preventDefault(); lost = true; surface.classList.remove('is-ready'); sync();
+    event.preventDefault();
+    uniforms = null;
+    surface.classList.remove('ready');
   });
-  canvas.addEventListener('webglcontextrestored', () => {
-    lost = false;
-    try { initialize(); sync(); } catch { lost = true; surface.classList.remove('is-ready'); }
-  });
-  sync();
+  canvas.addEventListener('webglcontextrestored', init);
+  init();
+  return {resize, draw};
 }

@@ -10,35 +10,40 @@
       content="Roblox games, systems, and websites by purpledan."
     />
     <link rel="icon" href="../assets/roblox.svg" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="preload" href="../assets/fonts/plus-jakarta-sans-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../assets/fonts/plus-jakarta-sans-latin-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../style.css" />
     <link rel="stylesheet" href="../assets/js/site-motion.css" />
     <script src="../assets/js/site-motion.js" defer></script>
-    <script src="../script.js"></script>
+    <script src="../script.js" defer></script>
   </head>
-  <body>
+  <body id="top" class="case-page">
+    <div class="atmosphere" aria-hidden="true"><canvas></canvas></div>
     <a class="skip-link" href="#main">Skip to content</a>
     <nav class="navbar wrap" aria-label="Main navigation">
       <a class="nav-brand" href="../index.html">purpledan</a>
       <div class="nav-actions">
-        <a href="../index.html#projects">Work</a>
         <a class="nav-about" href="../index.html#about">About</a>
+        <a href="../work.html">Work</a>
         <a href="../index.html#socials">Contact</a>
       </div>
     </nav>
     <main id="main" class="wrap">
-      <a class="back-link" href="../index.html#projects"
+      <a class="back-link" href="../work.html"
         >&#8592; All projects</a
       >
       <header class="project-header">
-        <h1>Project title</h1>
+        <h1 data-rise>Project title</h1>
         <p class="project-summary">
           A short introduction to what you built and why it matters.
         </p>
       </header>
-      <section class="gallery" data-gallery aria-label="Project examples">
+      <section class="gallery" data-gallery data-rise aria-label="Project examples">
         <h2 class="gallery-heading">Project examples</h2>
         <div
           class="gallery-track"
+          data-lenis-prevent-horizontal
           tabindex="0"
           role="region"
           aria-label="Scrollable images and videos. Use left and right arrow keys."
@@ -75,7 +80,7 @@
         </div>
         <div class="gallery-toolbar">
           <span class="gallery-hint">Scroll or swipe to explore</span>
-          <div class="gallery-controls">
+          <div class="gallery-controls" hidden>
             <span class="gallery-count" aria-live="polite" aria-atomic="true"
               >Example 1 of 2</span
             >
@@ -93,8 +98,8 @@
           </div>
         </div>
       </section>
-      <section class="project-details" aria-labelledby="overview-heading">
-        <aside>
+      <section class="project-details" aria-labelledby="overview-heading" data-scene="1">
+        <aside data-rise>
           <h2>Project details</h2>
           <dl class="project-meta">
             <div>
@@ -128,14 +133,18 @@
           </ul>
         </div>
       </section>
-      <div class="project-next">
-        <a href="../index.html#projects">All work</a>
-        <a href="exodo-wiki.html">Next: Exodo Wiki &#8594;</a>
-      </div>
+      <nav class="project-next" data-rise aria-label="Project navigation">
+        <a href="../work.html">All work</a>
+        <a href="exodo-wiki.html" rel="next">
+          <img src="../assets/images/exodo-preview.png" width="1200" height="630" loading="lazy" alt="" />
+          <span><small>Next project</small>Exodo Wiki</span><span aria-hidden="true">→</span>
+        </a>
+      </nav>
     </main>
     <footer class="footer wrap">
-      <p class="footer-name">purpledan</p>
+      <a class="nav-brand" href="../index.html">purpledan</a>
       <p>&#169; 2026 purpledan</p>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </footer>
   </body>
 </html>

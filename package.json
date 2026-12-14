@@ -2,7 +2,7 @@
   "name": "purpledan-portfolio",
   "private": true,
   "scripts": {
-    "build": "esbuild src/hero-atmosphere.js src/site-motion.js --bundle --minify --format=iife --target=es2020 --outdir=assets/js"
+    "build": "esbuild src/site-motion.js --bundle --minify --format=iife --target=es2020 --outdir=assets/js"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

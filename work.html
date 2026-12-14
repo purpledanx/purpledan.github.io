@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
   <title>All work | purpledan</title>
   <meta name="description" content="Roblox systems, audio experiments and web projects by purpledan. Browse the complete project index." />
   <link rel="canonical" href="https://purpledanx.github.io/work.html" />
@@ -11,39 +12,82 @@
   <meta property="og:description" content="Roblox systems, audio experiments and web projects by purpledan." />
   <meta property="og:url" content="https://purpledanx.github.io/work.html" />
   <meta property="og:image" content="https://purpledanx.github.io/assets/images/war-of-the-worlds-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Roblox Studio running the command line test." />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="assets/roblox.svg" />
-  <link rel="preload" href="assets/fonts/inter-variable.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-italic.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="portfolio.css" />
   <link rel="stylesheet" href="assets/js/site-motion.css" />
   <script src="assets/js/site-motion.js" defer></script>
   <script src="script.js" defer></script>
 </head>
-<body class="portfolio archive">
+<body class="portfolio archive" id="top">
+  <div class="atmosphere" aria-hidden="true"><canvas></canvas></div>
   <a class="skip-link" href="#main">Skip to content</a>
   <nav class="navbar wrap" aria-label="Main navigation">
     <a class="nav-brand" href="index.html">purpledan</a>
-    <div class="nav-actions"><a href="work.html" aria-current="page">Work</a><a href="index.html#about">About</a><a href="index.html#socials">Contact</a></div>
+    <div class="nav-actions"><a href="index.html#about">About</a><a href="work.html" aria-current="page">Work</a><a href="index.html#socials">Contact</a></div>
   </nav>
-  <main id="main" class="wrap">
-    <header class="archive-header">
-      <div><h1 data-enter>All work.</h1><p data-enter>Games, websites, and the systems behind them.</p></div>
-    </header>
-    <section class="archive-projects" aria-labelledby="archive-heading">
-      <div class="archive-toolbar">
-        <h2 id="archive-heading">Project index</h2>
-        <div class="work-filters" role="group" aria-label="Filter projects" hidden><button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="roblox" aria-pressed="false">Roblox</button><button type="button" data-filter="web" aria-pressed="false">Web</button></div>
-        <p id="work-count" role="status" aria-live="polite" aria-atomic="true">3 projects</p>
+  <main id="main" class="wrap work-index" data-scene="2">
+    <header class="section-heading">
+      <h1 data-rise>All work</h1>
+      <div class="work-filters" role="group" aria-label="Filter projects" data-rise hidden>
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="roblox" aria-pressed="false">Roblox Systems</button>
+        <button type="button" data-filter="web" aria-pressed="false">Websites</button>
       </div>
-      <ul class="archive-list">
-        <li data-category="roblox" data-enter><a href="projects/war-of-the-worlds.html"><span class="work-image"><img src="assets/images/war-of-the-worlds-preview.png" width="1200" height="630" alt="War of the Worlds announcement and poll interface" /></span><span class="work-caption"><span class="work-title">War of the Worlds</span><span class="work-description">Roblox systems · Luau</span><span class="work-open" aria-hidden="true">↗</span></span></a></li>
-        <li data-category="roblox" data-enter><a href="projects/dynamic-reverb-test.html"><span class="work-image"><img src="assets/images/dynamic-reverb-preview.png" width="1200" height="630" alt="A Roblox test environment for room-aware audio" loading="lazy" /></span><span class="work-caption"><span class="work-title">Dynamic Reverb Test</span><span class="work-description">Audio experiment · Luau</span><span class="work-open" aria-hidden="true">↗</span></span></a></li>
-        <li data-category="web" data-enter><a href="projects/exodo-wiki.html"><span class="work-image"><img src="assets/images/exodo-preview.png" width="1200" height="630" alt="The Exodo Wiki custom homepage" loading="lazy" /></span><span class="work-caption"><span class="work-title">Exodo Wiki</span><span class="work-description">Web design · HTML / CSS / JavaScript</span><span class="work-open" aria-hidden="true">↗</span></span></a></li>
+      <span id="work-count" class="visually-hidden" role="status" aria-atomic="true">3 projects</span>
+    </header>
+      <ul class="work-list">
+        <li data-category="roblox">
+          <a class="project-link" data-project="console" data-rise href="projects/war-of-the-worlds.html">
+            <span class="work-image">
+              <img src="assets/images/war-of-the-worlds-preview.png" width="1200" height="630" alt="" fetchpriority="high" />
+            </span>
+            <span class="work-caption">
+              <span class="work-title">Admin Command Line</span>
+              <span class="work-role">Systems developer</span>
+              <span class="work-description">I contributed to War of the Worlds by building commands for player polls and cross-server announcements.</span>
+              <span class="work-tools">Luau <span>MessagingService</span></span>
+              <span class="work-open">View project <span aria-hidden="true">↗</span></span>
+            </span>
+          </a>
+        </li>
+        <li data-category="roblox">
+          <a class="project-link" data-project="reverb" data-rise href="projects/dynamic-reverb-test.html">
+            <span class="work-image">
+              <img src="assets/images/dynamic-reverb-preview.png" width="1200" height="630" alt="" />
+            </span>
+            <span class="work-caption">
+              <span class="work-title">Dynamic Reverb Test</span>
+              <span class="work-role">Sound systems developer</span>
+              <span class="work-description">How the size and surfaces of a room shape its echo in Roblox.</span>
+              <span class="work-tools">Parallel Luau <span>Raycasting</span></span>
+              <span class="work-open">View project <span aria-hidden="true">↗</span></span>
+            </span>
+          </a>
+        </li>
+        <li data-category="web">
+          <a class="project-link" data-project="wiki" data-rise href="projects/exodo-wiki.html">
+            <span class="work-image">
+              <img src="assets/images/exodo-preview.png" width="1200" height="630" alt="" loading="lazy" />
+            </span>
+            <span class="work-caption">
+              <span class="work-title">Exodo Wiki</span>
+              <span class="work-role">Front-end developer</span>
+              <span class="work-description">A community guide to the worlds of Exodo, with templates for characters, items and game mechanics.</span>
+              <span class="work-tools">MediaWiki <span>CSS</span> <span>JavaScript</span></span>
+              <span class="work-open">View project <span aria-hidden="true">↗</span></span>
+            </span>
+          </a>
+        </li>
       </ul>
-      <p class="work-empty" hidden>No projects in this category. Choose All to see every project.</p>
-    </section>
+    <div class="work-all" data-rise><a class="text-link" href="index.html#socials">Get in touch <span aria-hidden="true">↗</span></a></div>
   </main>
-  <footer class="archive-footer"><div class="wrap"><a class="text-link" href="index.html#socials">Find me online <span aria-hidden="true">↗</span></a><p>© 2026 purpledan</p></div></footer>
+  <footer class="footer wrap"><a class="nav-brand" href="index.html">purpledan</a><p>© 2026 purpledan</p><a href="#top">Back to top <span aria-hidden="true">↑</span></a></footer>
 </body>
 </html>

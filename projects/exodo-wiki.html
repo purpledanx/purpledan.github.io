@@ -18,25 +18,29 @@
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Screenshot of the Exodo Wiki" />
+    <meta property="og:image:alt" content="The Exodo Wiki homepage and its article directory." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Exodo Wiki | purpledan" />
     <meta name="twitter:description" content="Custom layouts and page templates for a Roblox game wiki." />
     <meta name="twitter:image" content="https://purpledanx.github.io/assets/images/exodo-preview.png" />
     <link rel="icon" href="../assets/roblox.svg" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="preload" href="../assets/fonts/plus-jakarta-sans-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../assets/fonts/plus-jakarta-sans-latin-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../style.css" />
     <link rel="stylesheet" href="../assets/js/site-motion.css" />
     <script src="../assets/js/site-motion.js" defer></script>
-    <script src="../script.js"></script>
+    <script src="../script.js" defer></script>
   </head>
 
-  <body>
+  <body id="top" class="case-page">
+    <div class="atmosphere" aria-hidden="true"><canvas></canvas></div>
     <a class="skip-link" href="#main">Skip to content</a>
     <nav class="navbar wrap" aria-label="Main navigation">
       <a class="nav-brand" href="../index.html">purpledan</a>
       <div class="nav-actions">
-        <a href="../work.html">Work</a>
         <a class="nav-about" href="../index.html#about">About</a>
+        <a href="../work.html">Work</a>
         <a href="../index.html#socials">Contact</a>
       </div>
     </nav>
@@ -45,16 +49,17 @@
         >&#8592; All projects</a
       >
       <header class="project-header">
-        <h1>Exodo Wiki</h1>
+        <h1 data-rise>Exodo Wiki</h1>
         <p class="project-summary">
-          A wiki for the Roblox game Exodo. I worked on its layout, styling, and
-          reusable page templates.
+          I helped the Exodo community build a wiki for their Roblox game,
+          with reusable pages for items, characters and game mechanics.
         </p>
       </header>
-      <section class="gallery" data-gallery aria-label="Project examples">
+      <section class="gallery" data-gallery data-rise aria-label="Project examples">
         <h2 class="gallery-heading">Pages and walkthrough</h2>
         <div
           class="gallery-track"
+          data-lenis-prevent-horizontal
           tabindex="0"
           role="region"
           aria-label="Scrollable images and videos. Use left and right arrow keys."
@@ -62,33 +67,36 @@
           <figure class="gallery-slide">
             <img
               src="../assets/images/Exodo1.png"
+              width="2534" height="1438"
               alt="Exodo Wiki main page and navigation."
               fetchpriority="high"
             />
-            <figcaption>Exodo Wiki main page and navigation.</figcaption>
+            <figcaption>The homepage groups worlds, characters and badges into starting points for new players.</figcaption>
           </figure>
           <figure class="gallery-slide">
             <img
               src="../assets/images/Exodo2.png"
-              alt="An Exodo Wiki content page."
+              width="2532" height="1438"
+              alt="The list of worlds below an image of the Elevator"
               loading="lazy"
             />
-            <figcaption>An Exodo Wiki content page.</figcaption>
+            <figcaption>The world directory lists the locations players can reach from the Elevator.</figcaption>
           </figure>
           <figure class="gallery-slide">
             <img
               src="../assets/images/Exodo3.png"
-              alt="Exodo Wiki shared page styling."
+              width="2541" height="1438"
+              alt="A character table with columns for a portrait, origin and dialogue"
               loading="lazy"
             />
-            <figcaption>Exodo Wiki shared page styling.</figcaption>
+            <figcaption>The character template pairs each portrait with where the character appears and what they say.</figcaption>
           </figure>
           <figure class="gallery-slide">
             <video
               controls
               playsinline
               preload="metadata"
-              poster="../assets/images/exodo-preview.png"
+              poster="../assets/images/wiki.jpg"
               aria-label="A walkthrough of the Exodo wiki."
             >
               <source
@@ -99,12 +107,12 @@
               <a href="../assets/videos/Exodo-preview.mp4">Download the video</a
               >.
             </video>
-            <figcaption>A walkthrough of the Exodo wiki.</figcaption>
+            <figcaption>Follow the links between worlds, starting with the directory on the main page.</figcaption>
           </figure>
         </div>
         <div class="gallery-toolbar">
-          <span class="gallery-hint">Scroll or swipe to explore</span>
-          <div class="gallery-controls">
+          <span class="gallery-hint">Three screenshots and a walkthrough</span>
+          <div class="gallery-controls" hidden>
             <span class="gallery-count" aria-live="polite" aria-atomic="true"
               >Example 1 of 4</span
             >
@@ -121,9 +129,15 @@
             </button>
           </div>
         </div>
+        <div class="chapters" role="group" aria-label="Play the walkthrough from a scene" hidden>
+          <button type="button" data-time="0"><span>00:00</span>Start walkthrough</button>
+          <button type="button" data-time="7"><span>00:07</span>Purple Cliff</button>
+          <button type="button" data-time="12"><span>00:12</span>Aleph’s Peak</button>
+          <button type="button" data-time="25"><span>00:25</span>The Lobby</button>
+        </div>
       </section>
-      <section class="project-details" aria-labelledby="overview-heading">
-        <aside>
+      <section class="project-details" aria-labelledby="overview-heading" data-scene="1">
+        <aside data-rise>
           <h2>Project details</h2>
           <dl class="project-meta">
             <div>
@@ -144,36 +158,34 @@
           >
         </aside>
         <div>
-          <h2 id="overview-heading">Overview</h2>
+          <h2 id="overview-heading" data-rise>Finding the next world</h2>
           <p>
-            A wiki I helped to code and customize for the Roblox game Exodo. I
-            worked on the front-end layout, styling, and template design to make
-            the wiki easy to navigate and visually consistent with the game's
-            branding.
+            In Exodo, the Elevator takes you to different worlds. Some places
+            are only reachable through another world. I worked with the
+            community to organize the wiki around those connections. Each
+            location page lists the worlds you can reach from there.
           </p>
-          <h2>My contribution</h2>
-          <ul>
-            <li>
-              Customized the wiki theme and CSS to match the Exodo game
-              aesthetic
-            </li>
-            <li>
-              Built reusable page templates for items, NPCs, and game mechanics
-            </li>
-            <li>
-              Collaborated with the community to organize and structure content
-            </li>
-          </ul>
+          <h2 data-rise>A shared format for contributors</h2>
+          <p>
+            I adapted the MediaWiki theme to match the game and built templates
+            for items, characters and mechanics. On a character page, for
+            example, contributors can add a portrait, a location and dialogue
+            without having to recreate the table.
+          </p>
         </div>
       </section>
-      <div class="project-next">
-        <a href="../index.html#projects">All work</a>
-        <a href="war-of-the-worlds.html">Next: War of the Worlds &#8594;</a>
-      </div>
+      <nav class="project-next" data-rise aria-label="Project navigation">
+        <a href="../work.html">All work</a>
+        <a href="war-of-the-worlds.html" rel="next">
+          <img src="../assets/images/war-of-the-worlds-preview.png" width="1200" height="630" alt="" loading="lazy" />
+          <span><small>Next project</small>Admin Command Line</span><span aria-hidden="true">→</span>
+        </a>
+      </nav>
     </main>
     <footer class="footer wrap">
-      <p class="footer-name">purpledan</p>
+      <a class="nav-brand" href="../index.html">purpledan</a>
       <p>&#169; 2026 purpledan</p>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </footer>
   </body>
 </html>
