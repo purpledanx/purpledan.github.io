@@ -104,9 +104,10 @@
     float outside = max(outsideY, outsideX);
     float behindType = .39 - .29 * smoothstep(0., .53, scene);
     ceiling = mix(min(ceiling, behindType), ceiling, smoothstep(0., .12, outside));
-    float topBar = smoothstep(.68, .84, uv.y);
+    float navBrand = (1. - smoothstep(.24, .42, uv.x)) * smoothstep(.76, .9, uv.y);
+    float navLinks = smoothstep(.62, .8, uv.x) * smoothstep(.54, .74, uv.y);
     float badgeCorner = (1. - smoothstep(.18, .38, uv.x)) * (1. - smoothstep(.12, .28, uv.y));
-    ceiling = mix(ceiling, min(ceiling, behindType), max(topBar, badgeCorner));
+    ceiling = mix(ceiling, min(ceiling, behindType), max(max(navBrand, navLinks), badgeCorner));
     float brightness = sqrt(dot(color * color, vec3(.213,.715,.072)));
     color *= min(1., ceiling / max(.001, brightness));
     color += grain(gl_FragCoord.xy) * .018;
