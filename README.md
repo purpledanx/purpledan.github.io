@@ -8,7 +8,7 @@ This static site showcases three Roblox and web projects. Serve the repository r
 - `style.css` sets the typography, navigation, project pages and footer. `portfolio.css` styles the opening, hero, work lists, project drawer and contact section. Inter and Albert Sans are local.
 - `script.js` handles filtering, case studies, copying contact details and video galleries. Project links open a native dialog when supported. Each dialog includes the demo, a technical summary, the live project and a link to the full page.
 - The work lists, next-project links and project share cards use the original `assets/images/*-preview.png` screenshots. Each image has its own HTML width and height (currently 1200 × 630). CSS scales the width and lets the height follow the original proportions.
-- The JPG posters in `assets/images/` are stills from the full demos in `assets/videos/`. Chapter buttons use `data-time` in seconds. The wiki gallery supports swiping, arrow keys and previous and next buttons.
+- The JPG posters in `assets/images/` are stills from the full demos in `assets/videos/`. The wiki gallery supports swiping, arrow keys and previous and next buttons.
 
 To add a project, copy `projects/_template.html`, update both lists and add an entry with your role and demo details to `cases` in `script.js`. Use the same key for `data-project`, the case entry and the JPG poster filename. Update the screenshot path and dimensions in both lists, the next-project link and the sharing metadata.
 

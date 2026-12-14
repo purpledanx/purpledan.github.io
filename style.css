@@ -79,8 +79,35 @@ body { margin: 0; color: var(--text); font: var(--body)/1.52 "Plus Jakarta Sans"
     transition: transform .34s var(--ease-settle), background-color .25s, border-color .25s;
   }
   .cursor[data-action]::before { transform: scale(1); background-color: rgb(6 8 7 / 84%); border-color: rgb(255 255 255 / 24%); }
+  .cursor[data-state="copied"] { color: #040605; }
+  .cursor[data-state="copied"]::before { background-color: #8fd0b9; border-color: #8fd0b9; }
   .cursor::after { content: attr(data-action); z-index: 1; }
+  .cursor[data-action].cursor--press { color: #040605; }
+  .cursor[data-action].cursor--press::before {
+    transform: scale(.84);
+    background-color: var(--gold);
+    border-color: var(--gold);
+    transition-duration: .1s;
+  }
+  .cursor[data-action].cursor--press::after {
+    transform: scale(.9);
+    transition: transform .1s var(--ease-settle);
+  }
+  .cursor[data-action].cursor--click::before { animation: cursor-click-bounce .46s cubic-bezier(.22, 1, .36, 1) both; }
+  .cursor[data-action].cursor--click::after { animation: cursor-label-click .38s cubic-bezier(.22, 1, .36, 1) both; }
   .has-pointer :is(.project-link, #copy-discord) { cursor: none; }
+  @keyframes cursor-click-bounce {
+    0% { transform: scale(.84); border-color: var(--gold); }
+    42% { transform: scale(1.22); border-color: var(--gold); }
+    70% { transform: scale(.93); }
+    86% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+  @keyframes cursor-label-click {
+    0% { transform: scale(.88); }
+    45% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
 }
 a { color: inherit; text-underline-offset: .22em; }
 a, button { touch-action: manipulation; }
@@ -138,13 +165,6 @@ video:focus-visible { outline-offset: -4px; }
 .gallery-controls button { display: grid; place-items: center; background: transparent; border: 1px solid var(--text); border-radius: 50%; width: 48px; height: 48px; }
 .gallery-controls button:is(:hover,:active):enabled { background: #374a3b; }
 .gallery-controls img { width: 20px; height: 20px; filter: brightness(0) invert(1); }
-.chapters { margin-top: 1.75rem; display: grid; gap: 1rem; grid-auto-flow: column; grid-auto-columns: 1fr; }
-.chapters button { display: grid; justify-items: start; align-content: start; gap: .35rem; border: 0; border-top: 2px solid #515750; padding: .875rem 0; min-height: 44px; background: none; text-align: left; font-size: 1rem; line-height: 1.35; }
-.chapters button span { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .875rem; display: flex; align-items: center; gap: .625rem; }
-.chapters button span::before { content: ""; width: 8px; height: 10px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.chapters button:is(:hover, :focus-visible) { border-color: white; }
-.chapters button[aria-current] { border-color: var(--gold); }
-.chapters button[aria-current] span { color: var(--gold); }
 .project-details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(2rem, 6vw, 5rem); padding-bottom: 5rem; overflow-wrap: anywhere; }
 .project-details h2 { font-size: clamp(1.75rem, 3.4vw, 3rem); font-weight: 350; margin-bottom: 1.5rem; text-wrap: balance; }
 .project-details aside h2 { color: var(--gold); }
@@ -183,9 +203,6 @@ video:focus-visible { outline-offset: -4px; }
   .project-next { padding-block: 12px 56px; }
   .project-next [rel="next"] { display: grid; grid-template-columns: 1fr auto; gap: 1.25rem .5rem; }
   .project-next img { grid-column: 1 / -1; width: 100%; }
-  .chapters { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .chapters button { display: flex; flex-wrap: wrap; gap: .35rem 1rem; align-items: center; padding: .875rem 0; border-width: 1px; overflow-wrap: anywhere; }
-  .chapters button span { flex-shrink: 0; }
 }
 @media (max-width: 23rem) {
   .navbar:not(.navbar--hero) .nav-actions { width: 100%; justify-content: space-between; }

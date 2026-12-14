@@ -32,12 +32,15 @@ function prepareOpening() {
   const content = document.querySelectorAll('.home > :is(.navbar, main, footer, a.skip-link)');
   const controller = new AbortController();
   const options = {signal: controller.signal};
-  let timeout;
+  let timeout, resourceObserver, fadeTimer = 0, cycleTimer = 0;
   function finish() {
     if (controller.signal.aborted) return;
     controller.abort();
+    resourceObserver?.disconnect();
     updateLoading = null;
     clearTimeout(timeout);
+    clearTimeout(fadeTimer);
+    clearTimeout(cycleTimer);
     root.classList.remove('loading', 'opening');
     loader.remove();
     intro.remove();
@@ -68,25 +71,173 @@ function prepareOpening() {
     timeout = setTimeout(finish, departure.effect.getComputedTiming().endTime + 300);
   }
   const label = loader.querySelector('[data-percent]');
+  const statusLabel = loader.querySelector('[data-loading-status]');
+  const fileLine = loader.querySelector('[data-loading-file]');
   const pageReady = document.readyState === 'complete'
     ? Promise.resolve()
     : new Promise(resolve => window.addEventListener('load', resolve, {once: true}));
-  const ready = [document.fonts.ready, pageReady, ...Array.from(document.querySelectorAll('main img:not([loading="lazy"])'), image => image.decode())];
-  let completed = 0, displayed = 0;
+
+  const lazyUrls = new Set(
+    Array.from(document.querySelectorAll('img[loading="lazy"]'), img => img.currentSrc || img.src).filter(Boolean)
+  );
+  const resourceResolvers = new Map();
+  const tracked = [];
+  const seenUrls = new Set();
+  const loadedQueue = [];
+  let total = 2, completed = 0, displayed = -1, lastStatus = '', activeCheck = false, cycling = false;
   const settle = () => { completed++; };
-  for (const item of ready) item.then(settle, settle);
+  document.fonts.ready.then(settle, settle);
+  pageReady.then(settle, settle);
+
+  function latestResourceEntry(url) {
+    const entries = performance.getEntriesByName(url);
+    for (let i = entries.length - 1; i >= 0; i--) {
+      if (entries[i].responseEnd > 0) return entries[i];
+    }
+    return null;
+  }
+
+  function formatLoadTime(url, resourceEntry) {
+    const timing = resourceEntry || latestResourceEntry(url);
+    const when = timing && timing.responseEnd > 0 ? timing.responseEnd : performance.now();
+    const ms = Math.max(0, Math.round(when));
+    return {when, text: ms > 0 ? `${ms} ms` : '<1 ms'};
+  }
+
+  function setFileLine(text) {
+    if (!fileLine || controller.signal.aborted || !text || fileLine.textContent === text) return;
+    if (fileLine.classList.contains('is-visible')) {
+      fileLine.classList.remove('is-visible');
+      clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(() => {
+        if (controller.signal.aborted) return;
+        fileLine.textContent = text;
+        fileLine.classList.add('is-visible');
+      }, 65);
+    } else {
+      fileLine.textContent = text;
+      requestAnimationFrame(() => {
+        if (!controller.signal.aborted) fileLine.classList.add('is-visible');
+      });
+    }
+  }
+
+  function pumpFileLine() {
+    if (!fileLine || controller.signal.aborted) return;
+    if (!loadedQueue.length) {
+      cycling = false;
+      const active = tracked.find(entry => !entry.done);
+      if (active) setFileLine(`Loading ${active.name}`);
+      return;
+    }
+    cycling = true;
+    const next = loadedQueue.shift();
+    setFileLine(next.text);
+    const stepDelay = Math.min(220, Math.max(115, Math.floor(920 / Math.max(1, tracked.length))));
+    cycleTimer = setTimeout(pumpFileLine, stepDelay);
+  }
+
+  function enqueueLoaded(text, when) {
+    loadedQueue.push({text, when});
+    loadedQueue.sort((a, b) => a.when - b.when);
+    if (!cycling) pumpFileLine();
+  }
+
+  function syncStatus(percent = Math.max(0, displayed)) {
+    const active = tracked.find(entry => !entry.done);
+    const statusText = percent >= 100 ? 'Ready' : active ? 'Loading' : 'Loading';
+    if (statusLabel && statusText !== lastStatus) {
+      lastStatus = statusText;
+      statusLabel.textContent = statusText;
+    }
+    loader.setAttribute('aria-valuetext', `${percent}%: ${fileLine?.textContent || statusText}`);
+  }
+
+  function trackAsset(url, promise) {
+    if (!url || seenUrls.has(url) || url.startsWith('data:') || url.startsWith('blob:')) return;
+    seenUrls.add(url);
+    const name = new URL(url, location.href).pathname.split('/').pop() || url;
+    const entry = {name, done: false};
+    tracked.push(entry);
+    total++;
+    promise.then(
+      resourceEntry => {
+        const info = formatLoadTime(url, resourceEntry && typeof resourceEntry.responseEnd === 'number' ? resourceEntry : null);
+        entry.done = true;
+        enqueueLoaded(`Loaded ${name} · ${info.text}`, info.when);
+      },
+      () => {
+        entry.done = true;
+        enqueueLoaded(`Skipped ${name}`, performance.now());
+      }
+    ).finally(settle);
+  }
+
+  if (typeof PerformanceObserver === 'function') {
+    try {
+      resourceObserver = new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) {
+          if (!entry.responseEnd) continue;
+          const resolve = resourceResolvers.get(entry.name);
+          if (resolve) {
+            resourceResolvers.delete(entry.name);
+            resolve(entry);
+          } else if (activeCheck && !seenUrls.has(entry.name) && !lazyUrls.has(entry.name)) {
+            trackAsset(entry.name, Promise.resolve(entry));
+          }
+        }
+      });
+      resourceObserver.observe({type: 'resource', buffered: true});
+    } catch {}
+  }
+
+  function waitForResource(url) {
+    const existing = latestResourceEntry(url);
+    if (existing) return Promise.resolve(existing);
+    return new Promise(resolve => {
+      resourceResolvers.set(url, resolve);
+      pageReady.then(() => {
+        resourceResolvers.delete(url);
+        resolve(latestResourceEntry(url));
+      });
+    });
+  }
+
+  for (const link of document.querySelectorAll('link[rel="stylesheet"], link[rel="preload"][as="font"]')) {
+    const url = link.href;
+    const isFont = link.as === 'font';
+    trackAsset(url, isFont ? Promise.all([waitForResource(url), document.fonts.ready]).then(([entry]) => entry) : waitForResource(url));
+  }
+  for (const script of document.querySelectorAll('script[src]')) {
+    trackAsset(script.src, waitForResource(script.src));
+  }
+  for (const image of document.querySelectorAll('main img:not([loading="lazy"])')) {
+    const url = image.currentSrc || image.src;
+    trackAsset(url, image.decode().then(() => latestResourceEntry(url)));
+  }
+  activeCheck = true;
+  for (const entry of performance.getEntriesByType('resource')) {
+    if (entry.responseEnd > 0 && !seenUrls.has(entry.name) && !lazyUrls.has(entry.name)) {
+      trackAsset(entry.name, Promise.resolve(entry));
+    }
+  }
+  pumpFileLine();
+  syncStatus(0);
+
   const startTime = performance.now();
   timeout = setTimeout(reveal, 2400);
   updateLoading = now => {
     // Smooth cached loads without counting unfinished assets or blocking on a failed image.
-    const progress = Math.min(completed / ready.length, ease(clamp((now - startTime) / 1050)));
+    const progress = Math.min(completed / total, ease(clamp((now - startTime) / 1050)));
     loader.style.setProperty('--loaded', String(progress));
     const percent = Math.floor(100 * progress);
+    syncStatus(percent);
     if (displayed === percent) return;
     displayed = percent;
     label.textContent = String(percent);
     loader.setAttribute('aria-valuenow', String(percent));
     if (percent === 100) {
+      activeCheck = false;
       updateLoading = null;
       clearTimeout(timeout);
       timeout = setTimeout(reveal, 160);
@@ -287,11 +438,32 @@ document.body.append(cursor);
 const pointer = {x: 0, y: 0, screenX: 0, screenY: 0, u: 0, v: 0, visible: false};
 const magnets = [...document.querySelectorAll('.navbar a, .hero-work-link, .work-filters button, [data-copy], .work-all a, .footer a, .project-details .text-link')];
 const pulls = new Map();
-let hovered;
+let hovered, actionTarget = null;
+function syncCursorAction(target) {
+  if (target?.matches('.project-link')) {
+    cursor.dataset.action = 'VIEW';
+    delete cursor.dataset.state;
+    return true;
+  }
+  if (target?.matches('[data-copy]')) {
+    const copied = target.classList.contains('copied');
+    cursor.dataset.action = copied ? 'COPIED' : 'COPY';
+    if (copied) cursor.dataset.state = 'copied';
+    else delete cursor.dataset.state;
+    return true;
+  }
+  delete cursor.dataset.action;
+  delete cursor.dataset.state;
+  return false;
+}
 function leavePointer() {
   hovered = null;
+  actionTarget = null;
   pointer.visible = false;
   cursor.hidden = true;
+  delete cursor.dataset.action;
+  delete cursor.dataset.state;
+  cursor.classList.remove('cursor--press', 'cursor--click');
   root.classList.remove('has-pointer');
   for (const node of pulls.keys()) node.style.removeProperty('transform');
   pulls.clear();
@@ -300,9 +472,15 @@ function leavePointer() {
 function enterTarget(event) {
   if (event.pointerType !== 'mouse' || !finePointer.matches || reduceMotion || paused) return;
   const target = event.target.closest('a, button');
-  if (target?.matches('.project-link')) cursor.dataset.action = 'VIEW';
-  else if (target?.matches('[data-copy]')) cursor.dataset.action = 'COPY';
-  else delete cursor.dataset.action;
+  if (syncCursorAction(target)) {
+    if (target !== actionTarget) {
+      actionTarget = target;
+      cursor.classList.remove('cursor--click');
+    }
+  } else {
+    actionTarget = null;
+    cursor.classList.remove('cursor--press', 'cursor--click');
+  }
   hovered = magnets.includes(target) ? target : null;
   if (hovered && !pulls.has(hovered)) {
     const bounds = hovered.getBoundingClientRect();
@@ -342,7 +520,7 @@ function updatePointer(dt, y) {
 }
 
 let scroller, frame = 0, previous, elapsed = 0, paused = false, inView = true;
-let stage = firstScene;
+let stage = firstScene, renderStage = firstScene;
 function tick(now) {
   frame = 0;
   if (paused || reduceMotion) return;
@@ -362,15 +540,17 @@ function tick(now) {
       const t = clamp((y + height * .94 - scene.top) / (height * .8));
       stage += (scene.stage - stage) * ease(t);
     }
+    if (dt === 0) renderStage = stage;
     lastY = y;
   }
+  renderStage = damp(renderStage, stage, 2.0, dt);
   updatePointer(dt, y);
-  elapsed += dt * (1.05 + .25 * Math.cos(stage * 2.1));
+  elapsed += dt * (1.05 + .25 * Math.cos(renderStage * 2.1));
   if (inView && atmosphere) {
     const top = title ? (title.top + title.offset - y) / height : -1;
     const left = title ? title.left / width : -1;
     const right = title ? (title.left + title.width) / width : -1;
-    atmosphere.draw(elapsed, stage, pointer.u, pointer.v, top, title ? top + title.height / height : -1, left, right);
+    atmosphere.draw(elapsed, renderStage, pointer.u, pointer.v, top, title ? top + title.height / height : -1, left, right);
   }
   frame = requestAnimationFrame(tick);
 }
@@ -477,6 +657,33 @@ window.addEventListener('resize', resize);
 document.fonts.ready.then(resize);
 document.addEventListener('layoutchange', () => { scroller?.resize(); resize(); });
 document.addEventListener('pointerover', enterTarget);
+document.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'mouse' || event.button !== 0 || !finePointer.matches || reduceMotion || paused) return;
+  const target = event.target.closest('a, button');
+  if (target && target === actionTarget) {
+    cursor.classList.remove('cursor--click');
+    cursor.classList.add('cursor--press');
+  }
+});
+window.addEventListener('pointerup', () => {
+  if (cursor.classList.contains('cursor--press')) requestAnimationFrame(() => cursor.classList.remove('cursor--press'));
+});
+document.addEventListener('click', event => {
+  if (event.button !== 0 || !finePointer.matches || reduceMotion || paused || !pointer.visible) return;
+  const target = event.target.closest('a, button');
+  if (!target || target !== actionTarget) return;
+  cursor.classList.remove('cursor--press', 'cursor--click');
+  void cursor.offsetWidth;
+  cursor.classList.add('cursor--click');
+});
+cursor.addEventListener('animationend', event => {
+  if (event.animationName === 'cursor-click-bounce') cursor.classList.remove('cursor--click');
+});
+for (const control of document.querySelectorAll('[data-copy]')) {
+  new MutationObserver(() => {
+    if (actionTarget === control) syncCursorAction(control);
+  }).observe(control, {attributes: true, attributeFilter: ['class']});
+}
 document.addEventListener('pointermove', movePointer, {passive:true});
 document.addEventListener('pointerout', event => { if (!event.relatedTarget) leavePointer(); });
 document.addEventListener('pointercancel', leavePointer);

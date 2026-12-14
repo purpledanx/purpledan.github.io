@@ -251,35 +251,10 @@ function monitorMedia(media) {
 function setupGallery(gallery) {
   const track = gallery.querySelector(".gallery-track");
   const slides = [...track.querySelectorAll(".gallery-slide")];
-  const video = gallery.querySelector("video");
-  const chapters = gallery.querySelector(".chapters");
+  if (slides.length < 2) return;
   function goTo(index, instant = false) {
     track.scrollTo({left: index * track.clientWidth, behavior: instant || reducedMotion.matches ? "instant" : "smooth"});
   }
-  if (video && chapters) {
-    const index = slides.indexOf(video.closest(".gallery-slide"));
-    const buttons = [...chapters.querySelectorAll("button[data-time]")];
-    let active;
-    function select(time) {
-      const chapter = buttons.filter(button => Number(button.dataset.time) <= time).pop();
-      if (chapter === active) return;
-      active?.removeAttribute("aria-current");
-      active = chapter;
-      active?.setAttribute("aria-current", "true");
-    }
-    buttons.forEach(button => button.addEventListener("click", () => {
-      goTo(index, true);
-      const bounds = video.getBoundingClientRect();
-      if (bounds.top < 0 || bounds.bottom > innerHeight) video.scrollIntoView({block: "center", behavior: "instant"});
-      video.currentTime = Number(button.dataset.time);
-      select(video.currentTime);
-      video.play().catch(() => video.focus({preventScroll:true}));
-    }));
-    video.addEventListener("timeupdate", () => select(video.currentTime));
-    chapters.hidden = false;
-    select(video.currentTime);
-  }
-  if (slides.length < 2) return;
   const previous = gallery.querySelector("[data-previous]");
   const next = gallery.querySelector("[data-next]");
   const count = gallery.querySelector(".gallery-count");
