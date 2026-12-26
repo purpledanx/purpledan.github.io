@@ -97,7 +97,9 @@ function setupCases(links) {
   drawer.innerHTML = `
     <header>
       <span class="case-role"></span>
-      <button type="button" class="close-case" autofocus>Close <span aria-hidden="true">×</span></button>
+      <button type="button" class="close-case" autofocus>
+        Close <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8" /></svg>
+      </button>
     </header>
     <h2 id="case-title"></h2>
     <div class="case-demo"><video controls playsinline preload="metadata"></video></div>
